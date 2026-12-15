@@ -1,0 +1,20 @@
+services:
+  shiori:
+    build: .
+    container_name: shiori-manga
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    environment:
+      - PORT=8000
+      - DATA_DIR=/data
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+      - APP_NAME=${APP_NAME:-Shiori}
+      - SECRET_KEY=${SECRET_KEY:-}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

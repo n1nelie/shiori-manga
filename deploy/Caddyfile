@@ -1,0 +1,6 @@
+# Замените manga.example.com на ваш поддомен.
+# Caddy автоматически выпустит и будет продлевать бесплатный HTTPS-сертификат Let's Encrypt.
+manga.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8000
+}

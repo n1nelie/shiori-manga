@@ -1,0 +1,26 @@
+# Python & venv
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+
+# Local runtime data & secrets (NEVER commit!)
+data/
+backups/
+.env
+*.db
+*.db-wal
+*.db-shm
+.secret_key
+
+# Archives & editors
+*.tar.gz
+*.zip
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

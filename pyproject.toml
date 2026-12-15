@@ -1,0 +1,10 @@
+[project]
+name = "shiori-manga"
+version = "1.0.0"
+description = "Self-hosted private PWA manga & manhwa chapter tracker"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

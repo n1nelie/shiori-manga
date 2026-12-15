@@ -34,6 +34,7 @@ const state = {
 
   // Catalog state
   catalogLoading: false,
+  focusSearchPending: false,
   mangaItems: [],
   allMangaCache: [],
   counts: null,
@@ -340,10 +341,19 @@ function render() {
     });
   }
 
+  const activeEl = document.activeElement;
+  const wasSearchFocused = Boolean(activeEl && activeEl.id === "catalog-search");
+  const prevSelStart = wasSearchFocused ? activeEl.selectionStart : null;
+  const prevSelEnd = wasSearchFocused ? activeEl.selectionEnd : null;
+  const shouldFocusSearch = state.route === "catalog" && (state.focusSearchPending || wasSearchFocused);
+
+  const searchActive = state.route === "catalog" && Boolean((state.filters.q || "").trim());
+
   appEl.innerHTML = renderShell({
     appName: state.appName,
     user: state.user,
     activeTab,
+    searchActive,
     contentHtml,
   });
 
@@ -352,6 +362,23 @@ function render() {
   if (state.route === "detail") bindDetailEvents();
   if (state.route === "history") bindHistoryEvents();
   if (state.route === "settings") bindSettingsEvents();
+
+  if (shouldFocusSearch) {
+    const input = document.getElementById("catalog-search");
+    if (input) {
+      input.focus({ preventScroll: true });
+      const pos = prevSelStart !== null ? prevSelStart : input.value.length;
+      const end = prevSelEnd !== null ? prevSelEnd : pos;
+      try {
+        input.setSelectionRange(pos, end);
+      } catch {
+        // Некоторые мобильные браузеры могут не поддерживать setSelectionRange
+      }
+    }
+    if (!state.catalogLoading) {
+      state.focusSearchPending = false;
+    }
+  }
 }
 
 function renderModal() {
@@ -498,10 +525,32 @@ function bindShellEvents() {
   appEl.querySelectorAll("[data-nav]").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
+      state.focusSearchPending = false;
       const target = el.dataset.nav;
       if (target === "catalog") navigate("/");
       else if (target === "history") navigate("/history");
       else if (target === "settings") navigate("/settings");
+    });
+  });
+
+  appEl.querySelectorAll("[data-focus-search]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (state.route !== "catalog") {
+        state.focusSearchPending = true;
+        navigate("/");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const input = document.getElementById("catalog-search");
+      if (input) {
+        input.focus({ preventScroll: true });
+        try {
+          input.setSelectionRange(input.value.length, input.value.length);
+        } catch {
+          // Игнорируем ограничение выделения
+        }
+      }
     });
   });
 
